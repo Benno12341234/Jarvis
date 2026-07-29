@@ -52,10 +52,16 @@ from jarvis_backend.quest.recovery import (
     RepositoryRecoveryState,
     classify_recovery,
 )
+from jarvis_backend.quest.service import (
+    DefaultCheckpointVerifier,
+    QuestService,
+    QuestServiceError,
+)
 
 __all__ = [
     "ApprovalStatus",
     "CheckpointVerification",
+    "DefaultCheckpointVerifier",
     "EffectDispatchState",
     "EffectKind",
     "EffectReceiptOutcome",
@@ -74,6 +80,8 @@ __all__ = [
     "QuestProofIntegrity",
     "QuestRecord",
     "QuestScope",
+    "QuestService",
+    "QuestServiceError",
     "QuestState",
     "QuestTransitionError",
     "QuestVisibleStatus",
