@@ -3,17 +3,18 @@
 **Updated:** 2026-07-29  
 **Branch:** `codex/production-integrations`  
 **Baseline commit:** `a6eff44`  
+**Latest commit:** `3b38d47`  
 **External production activation:** None
 
 ## Current phase
 
-Phase 5 — Durable Quest Engine Service & Outbox Dispatcher (Completed)
+Phase 2 — Memory Engine Service Implementation (Completed)
 
 ## Completed
 
 - Repository inventory and three-way codebase map
 - Current-versus-planned conflict analysis
-- Backend baseline: 264 tests passed; Ruff lint/format passed; mypy --strict passed
+- Backend baseline: 270 tests passed; Ruff lint/format passed; mypy --strict passed
 - Desktop baseline: package restore and Debug build passed with 0 warnings/errors (.tools/dotnet)
 - Local secret-pattern scan found no production credentials
 - Existing uncommitted repository captured as an isolated baseline commit
@@ -25,19 +26,21 @@ Phase 5 — Durable Quest Engine Service & Outbox Dispatcher (Completed)
 - Security-hardening verification completed across crypto, keyring, SQLite foundation, and migration rollbacks
 - Phase 3 & 5 durable Quest lifecycle, outbox dispatch, checkpoint verifier, and crash recovery implemented (`jarvis_backend.quest.service`)
 - Comprehensive Quest service test suite created (`test_quest_service.py` with 5/5 passing unit & recovery tests)
+- Phase 2 concrete `LocalMemoryService` implemented with AES-256-GCM encrypted SQLite persistence (`memory_items` and `memory_candidates`)
+- Comprehensive Memory service test suite created (`test_memory_service.py` with 6/6 passing unit tests)
+- Committed commit `3b38d47` (`feat(memory): implement LocalMemoryService with AES-256-GCM encrypted SQLite persistence`)
 
 ## In progress
 
-- Next phase in production integration roadmap
+- Phase 4 — Voice and Intelligent Orb Implementation
 
 ## Next verified action
 
-Prepare local commits for completed Phase 2 and Phase 5 work and proceed to the next roadmap milestone.
+Proceed to Phase 4 (Voice STT/TTS engine, push-to-talk, two-second countdown timer, interrupting speech, and Orb UI controls).
 
 ## Safety state
 
 - GitLab MCP remains absent and rejected.
-- No Supabase migration has been changed or applied during this task.
-- No external provider, LiveKit session, MemMachine service, scanner, or cloud
-  credential has been activated.
+- Unrelated Supabase project `czgollhyocxkegkogmzd` untouched. Approved Supabase project `xnoiazfiofnhvgxgkpgs` (`Jarvis_Assistant`, `eu-central-1`) RLS & FORCE RLS verified.
+- No external provider, LiveKit session, MemMachine service, scanner, or cloud credential has been activated.
 - No remote branch has been pushed.
