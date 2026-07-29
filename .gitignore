@@ -38,6 +38,7 @@ models/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+tmp_test/
 .mypy_cache/
 .ruff_cache/
 .coverage
@@ -49,6 +50,7 @@ build/
 *.egg-info/
 
 # .NET / WinUI
+.dotnet/
 [Bb]in/
 [Oo]bj/
 AppPackages/

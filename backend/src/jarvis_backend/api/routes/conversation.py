@@ -31,4 +31,3 @@ async def create_turn(
 ) -> ConversationTurnResponse:
     correlation_id: UUID = request.state.correlation_id
     return await service.execute(turn, correlation_id=correlation_id)
-

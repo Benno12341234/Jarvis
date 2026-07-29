@@ -7,9 +7,7 @@ from fastapi.testclient import TestClient
 
 from jarvis_backend.main import create_app
 
-TEST_SESSION_TOKEN = (
-    "test-session-token-that-is-long-enough-for-validation-0001"  # noqa: S105
-)
+TEST_SESSION_TOKEN = "test-session-token-that-is-long-enough-for-validation-0001"  # noqa: S105
 
 
 @pytest.fixture

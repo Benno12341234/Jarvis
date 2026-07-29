@@ -62,8 +62,9 @@ class SafeJsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             "metadata": _sanitize(getattr(record, "event_data", {})),
         }
-        if record.exc_info:
-            payload["exception_type"] = record.exc_info[0].__name__
+        exception_type = record.exc_info[0] if record.exc_info else None
+        if exception_type is not None:
+            payload["exception_type"] = exception_type.__name__
         return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 

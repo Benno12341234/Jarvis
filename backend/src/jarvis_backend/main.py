@@ -65,7 +65,8 @@ def create_app(
     )
     app.state.session_authenticator = SessionAuthenticator(authenticated_token)
     app.state.policy_gateway = policy_gateway
-    app.state.request_runtime_shutdown: Callable[[], None] | None = None
+    request_runtime_shutdown: Callable[[], None] | None = None
+    app.state.request_runtime_shutdown = request_runtime_shutdown
     app.state.conversation_service = conversation_service
     app.state.voice_transcription_service = voice_transcription_service
 

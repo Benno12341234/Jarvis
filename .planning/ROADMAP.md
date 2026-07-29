@@ -4,8 +4,8 @@
 |---:|---|---|
 | 0 | Repository inventory and verified baseline | Complete |
 | 1 | Nine Architecture Decision Records | Complete |
-| 2 | Shared schemas, provider interfaces, local/cloud migrations | In progress |
-| 3 | Durable Quest recovery, replay controls, renewed approvals | Pending |
+| 2 | Shared schemas, provider interfaces, local/cloud migrations | Complete |
+| 3 | Durable Quest recovery, replay controls, renewed approvals | In progress |
 | 4 | Provider-neutral voice composition and measured adapters | Pending |
 | 5 | Safe MemoryProvider and MemMachine side-by-side adapter | Pending |
 | 6 | Project Context Graph storage, indexer, API, and UI | Pending |

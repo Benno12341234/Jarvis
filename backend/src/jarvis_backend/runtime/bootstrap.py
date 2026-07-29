@@ -36,4 +36,3 @@ def encode_readiness(readiness: BackendReadiness) -> bytes:
     if len(encoded) > MAX_READINESS_BYTES:
         raise BootstrapValidationError("JARVIS-RUNTIME-READINESS-TOO-LARGE")
     return encoded
-

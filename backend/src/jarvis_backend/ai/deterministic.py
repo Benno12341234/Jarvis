@@ -18,9 +18,7 @@ class InMemoryDeterministicChatAdapter:
 
     async def generate(self, request: ChatGenerationRequest) -> ChatGenerationResult:
         normalized = " ".join(request.content.split())
-        digest_input = (
-            f"{request.conversation_id}:{request.message_id}:{normalized}".encode()
-        )
+        digest_input = f"{request.conversation_id}:{request.message_id}:{normalized}".encode()
         fingerprint = sha256(digest_input).hexdigest()[:12]
         response = f"Lokale Testantwort [{fingerprint}]: {normalized}"
         return ChatGenerationResult(
@@ -28,4 +26,3 @@ class InMemoryDeterministicChatAdapter:
             model_id=self.model_id,
             provider_id=self.provider_id,
         )
-

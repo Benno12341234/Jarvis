@@ -35,7 +35,6 @@ def is_process_alive(process_id: int) -> bool:
     if not handle:
         return False
     try:
-        return wait_for_single_object(handle, 0) == _WAIT_TIMEOUT
+        return bool(wait_for_single_object(handle, 0) == _WAIT_TIMEOUT)
     finally:
         close_handle(handle)
-

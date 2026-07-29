@@ -8,6 +8,8 @@ import socket
 import ssl
 import sys
 from collections.abc import Callable
+from io import BufferedIOBase
+from typing import cast
 
 import uvicorn
 
@@ -65,9 +67,7 @@ def _configure_server(
         raise BootstrapValidationError("JARVIS-RUNTIME-PORT-OUTSIDE-DYNAMIC-RANGE")
 
     def report_readiness() -> None:
-        message = encode_readiness(
-            BackendReadiness(process_id=os.getpid(), port=selected_port)
-        )
+        message = encode_readiness(BackendReadiness(process_id=os.getpid(), port=selected_port))
         sys.stdout.buffer.write(message)
         sys.stdout.buffer.flush()
 
@@ -102,7 +102,7 @@ def main() -> int:
     """Process entry point. Failures expose only stable error identifiers."""
 
     try:
-        bootstrap = read_bootstrap(sys.stdin.buffer)
+        bootstrap = read_bootstrap(cast(BufferedIOBase, sys.stdin.buffer))
         asyncio.run(serve(bootstrap))
     except BootstrapValidationError as error:
         sys.stderr.write(f"{error}\n")

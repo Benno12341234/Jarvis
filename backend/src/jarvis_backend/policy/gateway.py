@@ -50,4 +50,3 @@ class PolicyGateway:
             )
             raise AuthorizationDeniedError(unavailable)
         return policy_decision
-

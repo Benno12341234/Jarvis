@@ -48,9 +48,7 @@ def test_deny_rule_wins_over_allow_rule() -> None:
             ],
         }
     )
-    decision = DeterministicPolicyEngine(document).evaluate(
-        _context(Capability.AI_CHAT_CLOUD)
-    )
+    decision = DeterministicPolicyEngine(document).evaluate(_context(Capability.AI_CHAT_CLOUD))
     assert decision.allowed is False
     assert decision.reason_code == "explicit_deny"
 
@@ -79,4 +77,3 @@ def test_capability_manager_can_reject_a_policy_allowed_operation() -> None:
         gateway.authorize(_context(Capability.AI_CHAT_LOCAL))
 
     assert raised.value.decision.reason_code == "capability_unavailable"
-

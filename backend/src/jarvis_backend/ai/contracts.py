@@ -31,4 +31,3 @@ class ChatAdapter(Protocol):
     async def generate(self, request: ChatGenerationRequest) -> ChatGenerationResult:
         """Generate a response without mutating application state."""
         ...
-

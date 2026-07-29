@@ -92,4 +92,3 @@ class ConversationService:
         if execution_mode is ExecutionMode.LOCAL_DETERMINISTIC:
             return Capability.AI_CHAT_LOCAL
         return Capability.AI_CHAT_CLOUD
-

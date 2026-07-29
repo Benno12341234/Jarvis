@@ -9,7 +9,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION: Literal[1] = 1
 MAX_BOOTSTRAP_BYTES = 4096
 MAX_READINESS_BYTES = 1024
 _BASE64URL_256_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}$")
@@ -66,4 +66,3 @@ class BackendReadiness(BaseModel):
 
 class BootstrapValidationError(RuntimeError):
     """Safe, content-free failure raised for malformed bootstrap input."""
-

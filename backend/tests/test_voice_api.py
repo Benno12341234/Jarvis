@@ -23,22 +23,25 @@ def _pcm_wav(
     block_align = channels * bytes_per_sample
     byte_rate = sample_rate * block_align
     audio_data = bytes(frame_count * block_align)
-    return struct.pack(
-        "<4sI4s4sIHHIIHH4sI",
-        b"RIFF",
-        36 + len(audio_data),
-        b"WAVE",
-        b"fmt ",
-        16,
-        1,
-        channels,
-        sample_rate,
-        byte_rate,
-        block_align,
-        bits_per_sample,
-        b"data",
-        len(audio_data),
-    ) + audio_data
+    return (
+        struct.pack(
+            "<4sI4s4sIHHIIHH4sI",
+            b"RIFF",
+            36 + len(audio_data),
+            b"WAVE",
+            b"fmt ",
+            16,
+            1,
+            channels,
+            sample_rate,
+            byte_rate,
+            block_align,
+            bits_per_sample,
+            b"data",
+            len(audio_data),
+        )
+        + audio_data
+    )
 
 
 def _voice_headers(

@@ -52,9 +52,7 @@ class VoiceTranscriptionService:
 
         await self._claim_transcription_slot()
         try:
-            result = await self._adapter.transcribe(
-                TranscriptionRequest(audio=audio, wav=wav)
-            )
+            result = await self._adapter.transcribe(TranscriptionRequest(audio=audio, wav=wav))
         finally:
             await self._release_transcription_slot()
 

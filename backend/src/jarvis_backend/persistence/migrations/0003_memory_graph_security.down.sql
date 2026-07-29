@@ -1,0 +1,10 @@
+drop table if exists security_scout_snapshots;
+drop table if exists security_findings;
+drop table if exists graph_provenance;
+drop table if exists graph_revisions;
+drop table if exists graph_edges;
+drop table if exists graph_nodes;
+drop table if exists graph_projects;
+drop table if exists memory_access_events;
+drop table if exists memory_candidates;
+drop table if exists memory_items;

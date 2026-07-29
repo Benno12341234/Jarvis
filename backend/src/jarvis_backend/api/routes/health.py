@@ -18,4 +18,3 @@ router = APIRouter(prefix="/api/v1", tags=["health"])
 )
 async def get_health() -> HealthResponse:
     return HealthResponse(version=__version__)
-

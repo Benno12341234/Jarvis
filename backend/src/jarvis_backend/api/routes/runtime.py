@@ -55,4 +55,3 @@ async def request_shutdown(request: Request) -> Response:
     )
     callback()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
