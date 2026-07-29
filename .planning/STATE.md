@@ -3,18 +3,18 @@
 **Updated:** 2026-07-29  
 **Branch:** `codex/production-integrations`  
 **Baseline commit:** `a6eff44`  
-**Latest commit:** `3b38d47`  
+**Latest commit:** `a4622f0`  
 **External production activation:** None
 
 ## Current phase
 
-Phase 2 — Memory Engine Service Implementation (Completed)
+Phase 3 — Durable Quest Recovery & Repositories (Completed)
 
 ## Completed
 
 - Repository inventory and three-way codebase map
 - Current-versus-planned conflict analysis
-- Backend baseline: 270 tests passed; Ruff lint/format passed; mypy --strict passed
+- Backend baseline: 273 tests passed; Ruff lint/format passed; mypy --strict passed
 - Desktop baseline: package restore and Debug build passed with 0 warnings/errors (.tools/dotnet)
 - Local secret-pattern scan found no production credentials
 - Existing uncommitted repository captured as an isolated baseline commit
@@ -28,7 +28,9 @@ Phase 2 — Memory Engine Service Implementation (Completed)
 - Comprehensive Quest service test suite created (`test_quest_service.py` with 5/5 passing unit & recovery tests)
 - Phase 2 concrete `LocalMemoryService` implemented with AES-256-GCM encrypted SQLite persistence (`memory_items` and `memory_candidates`)
 - Comprehensive Memory service test suite created (`test_memory_service.py` with 6/6 passing unit tests)
-- Committed commit `3b38d47` (`feat(memory): implement LocalMemoryService with AES-256-GCM encrypted SQLite persistence`)
+- Phase 3 FastAPI Quest routes (`/api/v1/quests`, `/api/v1/quests/recovery/scan`) and integration tests (`test_quest_api.py`) implemented
+- Phase 3 WinUI 3 `QuestClient` and `QuestRecoveryLogView` C# controls implemented (`desktop/Jarvis.Desktop/Controls/QuestRecoveryLogView.xaml`)
+- Committed commit `a4622f0` (`feat(quest): implement Quest API routes, recovery scanning, and WinUI recovery log view`)
 
 ## In progress
 
