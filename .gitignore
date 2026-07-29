@@ -1,0 +1,86 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.jks
+*.keystore
+secrets/
+credentials/
+
+# Local application data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+debug-*.wer
+logs/
+backups/
+*.jarvisbackup
+
+# Local AI models and recordings
+models/
+*.gguf
+*.bin
+*.onnx
+*.wav
+*.mp3
+*.m4a
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# .NET / WinUI
+[Bb]in/
+[Oo]bj/
+AppPackages/
+BundleArtifacts/
+Generated Files/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.snupkg
+*.nupkg
+TestResults/
+coverage*/
+
+# IDE and operating-system files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+Thumbs.db
+Desktop.ini
+
+# Supabase local runtime
+supabase/.branches/
+supabase/.temp/
+
+# Local Codex/GSD state
+.agents/
+.codex/
+.planning/.cache/
+.tools/
+.artifacts/

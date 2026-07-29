@@ -1,0 +1,27 @@
+{
+  "policy_id": "m1.chat.baseline",
+  "version": "1.1.0",
+  "default_effect": "deny",
+  "rules": [
+    {
+      "rule_id": "allow-local-deterministic-chat",
+      "capability": "ai.chat.local",
+      "effect": "allow"
+    },
+    {
+      "rule_id": "deny-cloud-chat-until-provider-and-approval-are-configured",
+      "capability": "ai.chat.cloud",
+      "effect": "deny"
+    },
+    {
+      "rule_id": "allow-local-voice-transcription",
+      "capability": "voice.transcribe.local",
+      "effect": "allow"
+    },
+    {
+      "rule_id": "allow-authenticated-parent-runtime-shutdown",
+      "capability": "runtime.shutdown.local",
+      "effect": "allow"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+"""Typed access to application-scoped services."""
+
+from __future__ import annotations
+
+from fastapi import Request
+
+from jarvis_backend.conversation.service import ConversationService
+from jarvis_backend.voice.service import VoiceTranscriptionService
+
+
+def get_conversation_service(request: Request) -> ConversationService:
+    service: ConversationService = request.app.state.conversation_service
+    return service
+
+
+def get_voice_transcription_service(request: Request) -> VoiceTranscriptionService:
+    service: VoiceTranscriptionService = request.app.state.voice_transcription_service
+    return service

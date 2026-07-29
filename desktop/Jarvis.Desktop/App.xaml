@@ -1,0 +1,79 @@
+<Application
+    x:Class="Jarvis.Desktop.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <SolidColorBrush x:Key="JarvisCyanBrush" Color="#52DDF8" />
+            <SolidColorBrush x:Key="JarvisBlueBrush" Color="#4C8DFF" />
+            <SolidColorBrush x:Key="JarvisVioletBrush" Color="#9175FF" />
+            <SolidColorBrush x:Key="JarvisGreenBrush" Color="#45D483" />
+            <SolidColorBrush x:Key="JarvisMutedTextBrush" Color="#98A4B5" />
+            <SolidColorBrush x:Key="JarvisCardBrush" Color="#C40C141E" />
+            <SolidColorBrush x:Key="JarvisCardBorderBrush" Color="#2B3949" />
+
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Padding" Value="18" />
+                <Setter Property="MinHeight" Value="116" />
+                <Setter Property="Background" Value="{StaticResource JarvisCardBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource JarvisCardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+            <Style x:Key="PhoneCardStyle" TargetType="Border">
+                <Setter Property="Padding" Value="20" />
+                <Setter Property="Background" Value="#D00D151F" />
+                <Setter Property="BorderBrush" Value="#344255" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+            </Style>
+            <Style x:Key="ListRowStyle" TargetType="Border">
+                <Setter Property="Padding" Value="11" />
+                <Setter Property="Background" Value="#101923" />
+                <Setter Property="BorderBrush" Value="#1F2C3A" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+            <Style x:Key="QuickActionStyle" TargetType="Border">
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="MinHeight" Value="70" />
+                <Setter Property="Background" Value="#121B26" />
+                <Setter Property="BorderBrush" Value="#253240" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="9" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+            </Style>
+            <Style x:Key="GraphChipStyle" TargetType="Border">
+                <Setter Property="Padding" Value="11,7" />
+                <Setter Property="Background" Value="#131C28" />
+                <Setter Property="BorderBrush" Value="#405168" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="16" />
+            </Style>
+            <Style x:Key="NavItemStyle" TargetType="Border">
+                <Setter Property="Padding" Value="12,10" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Opacity" Value="0.72" />
+            </Style>
+            <Style
+                x:Key="NavSelectedStyle"
+                BasedOn="{StaticResource NavItemStyle}"
+                TargetType="Border">
+                <Setter Property="Background" Value="#18212C" />
+                <Setter Property="BorderBrush" Value="#263647" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style x:Key="QuietButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="#0D151F" />
+                <Setter Property="BorderBrush" Value="#293747" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
