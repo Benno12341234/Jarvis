@@ -17,15 +17,14 @@ from jarvis_backend.quest.contracts import (
     EffectDispatchState,
     EffectKind,
     EffectReceiptOutcome,
-    ExpirationStatus,
     QuestApprovalState,
     QuestState,
     RequiredResource,
     ResourceAccess,
     ResourceType,
 )
-from jarvis_backend.quest.recovery import RecoveryAction, RecoveryClassification
-from jarvis_backend.quest.service import DefaultCheckpointVerifier, QuestService, QuestServiceError
+from jarvis_backend.quest.recovery import RecoveryAction
+from jarvis_backend.quest.service import DefaultCheckpointVerifier, QuestService
 
 
 @pytest.fixture
@@ -130,7 +129,7 @@ def test_effect_intent_outbox_dispatch_and_receipt_flow(
         objective="Run automated task",
     )
     quest_service.transition_quest(quest.quest_id, QuestState.AWAITING_APPROVAL)
-    running = quest_service.transition_quest(
+    quest_service.transition_quest(
         quest.quest_id,
         QuestState.READY,
         operation_hash="a" * 64,

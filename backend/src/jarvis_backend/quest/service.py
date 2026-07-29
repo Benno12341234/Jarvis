@@ -37,12 +37,12 @@ from jarvis_backend.quest.contracts import (
     ToolEffectReceipt,
     seal_quest_checkpoint,
     validate_quest_transition,
-    verify_quest_checkpoint,
 )
 from jarvis_backend.quest.recovery import (
     OperationCategory,
     PendingEffectState,
     RecoveryAction,
+    RecoveryDecision,
     RecoveryEvidence,
     RepositoryRecoveryState,
     classify_recovery,
@@ -116,7 +116,7 @@ class QuestService:
         quest_id = uuid4()
         now = datetime.now(UTC)
         objective_hash = hashlib.sha256(objective.encode("utf-8")).hexdigest()
-        state_hash = hashlib.sha256(f"draft:{quest_id}".encode("utf-8")).hexdigest()
+        state_hash = hashlib.sha256(f"draft:{quest_id}".encode()).hexdigest()
         audit_correlation_id = uuid4()
 
         scope = QuestScope(
@@ -150,7 +150,8 @@ class QuestService:
                     ) values (
                       ?, ?, ?, '1.0', ?, ?, ?, ?, 'draft', null, null, null, 0, 0, 0,
                       'not_required', ?, ?, null, null, null, null, null, null, null, 0, null,
-                      null, null, ?, null, ?, ?, zeroblob(16), zeroblob(12), 1, zeroblob(32), ?, ?, ?
+                      null, null, ?, null, ?, ?, zeroblob(16), zeroblob(12), 1,
+                      zeroblob(32), ?, ?, ?
                     )
                     """,
                     (
@@ -176,7 +177,11 @@ class QuestService:
                     conn,
                     quest_id=quest_id,
                     event_type="quest.created",
-                    payload={"quest_id": str(quest_id), "owner": owner_identity, "type": quest_type},
+                    payload={
+                        "quest_id": str(quest_id),
+                        "owner": owner_identity,
+                        "type": quest_type,
+                    },
                     now=now,
                 )
 
@@ -312,7 +317,7 @@ class QuestService:
         now = datetime.now(UTC)
         completion_event_id = uuid4() if requested_state is QuestState.COMPLETED else None
         completion_event_hash = (
-            hashlib.sha256(f"completion:{quest_id}:{now.isoformat()}".encode("utf-8")).hexdigest()
+            hashlib.sha256(f"completion:{quest_id}:{now.isoformat()}".encode()).hexdigest()
             if requested_state is QuestState.COMPLETED
             else None
         )
@@ -349,7 +354,7 @@ class QuestService:
 
                 new_event_sequence = current.event_sequence + 1
                 new_state_hash = hashlib.sha256(
-                    f"{requested_state.value}:{quest_id}:{new_event_sequence}".encode("utf-8")
+                    f"{requested_state.value}:{quest_id}:{new_event_sequence}".encode()
                 ).hexdigest()
 
                 updated_record = current.model_copy(
@@ -382,7 +387,8 @@ class QuestService:
                     schema_version=1,
                     key_version=self._cipher.key_version,
                 )
-                encrypted = self._cipher.encrypt(updated_record.model_dump_json().encode("utf-8"), binding)
+                payload_json = updated_record.model_dump_json().encode("utf-8")
+                encrypted = self._cipher.encrypt(payload_json, binding)
 
                 conn.execute(
                     """
@@ -552,7 +558,9 @@ class QuestService:
                         str(quest_id),
                         new_checkpoint_version,
                         record.event_sequence,
-                        bytes.fromhex(record.last_event_hash) if record.last_event_hash else bytes(32),
+                        bytes.fromhex(record.last_event_hash)
+                        if record.last_event_hash
+                        else bytes(32),
                         bytes.fromhex(record.state_hash),
                         record.approval_state.status.value,
                         str(self._runtime_id),
@@ -1073,7 +1081,8 @@ class QuestService:
         ).fetchone()
 
         sequence = (head["last_sequence"] + 1) if head else 1
-        previous_sha256 = bytes(head["last_event_sha256"]) if head and head["last_event_sha256"] else None
+        has_prev = head and head["last_event_sha256"]
+        previous_sha256 = bytes(head["last_event_sha256"]) if has_prev else None
         previous_hmac = bytes(head["last_event_hmac"]) if head and head["last_event_hmac"] else None
 
         payload_bytes = json.dumps(payload, sort_keys=True).encode("utf-8")
