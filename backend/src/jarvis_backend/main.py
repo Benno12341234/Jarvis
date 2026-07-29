@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from jarvis_backend import __version__
 from jarvis_backend.ai.deterministic import InMemoryDeterministicChatAdapter
 from jarvis_backend.api.errors import register_error_handlers
-from jarvis_backend.api.routes import conversation, health, runtime, voice
+from jarvis_backend.api.routes import conversation, health, quest, runtime, voice
 from jarvis_backend.conversation.service import ConversationService
 from jarvis_backend.observability.logging import configure_logging
 from jarvis_backend.observability.middleware import (
@@ -43,6 +43,8 @@ def create_app(
                     Capability.AI_CHAT_LOCAL,
                     Capability.VOICE_TRANSCRIBE_LOCAL,
                     Capability.RUNTIME_SHUTDOWN_LOCAL,
+                    Capability.QUEST_EXECUTE_LOCAL,
+                    Capability.QUEST_RECOVER_LOCAL,
                 }
             )
         ),
@@ -76,5 +78,6 @@ def create_app(
     app.include_router(health.router)
     app.include_router(conversation.router)
     app.include_router(voice.router)
+    app.include_router(quest.router)
     app.include_router(runtime.router)
     return app

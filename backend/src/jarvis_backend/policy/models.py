@@ -14,6 +14,8 @@ class Capability(StrEnum):
     AI_CHAT_CLOUD = "ai.chat.cloud"
     VOICE_TRANSCRIBE_LOCAL = "voice.transcribe.local"
     RUNTIME_SHUTDOWN_LOCAL = "runtime.shutdown.local"
+    QUEST_EXECUTE_LOCAL = "quest.execute.local"
+    QUEST_RECOVER_LOCAL = "quest.recover.local"
 
 
 class PolicyEffect(StrEnum):

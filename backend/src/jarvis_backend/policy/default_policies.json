@@ -22,6 +22,16 @@
       "rule_id": "allow-authenticated-parent-runtime-shutdown",
       "capability": "runtime.shutdown.local",
       "effect": "allow"
+    },
+    {
+      "rule_id": "allow-local-quest-execution",
+      "capability": "quest.execute.local",
+      "effect": "allow"
+    },
+    {
+      "rule_id": "allow-local-quest-recovery",
+      "capability": "quest.recover.local",
+      "effect": "allow"
     }
   ]
 }
