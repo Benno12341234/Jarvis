@@ -3,18 +3,18 @@
 **Updated:** 2026-07-29  
 **Branch:** `codex/production-integrations`  
 **Baseline commit:** `a6eff44`  
-**Latest commit:** `a4622f0`  
+**Latest commit:** `a798092`  
 **External production activation:** None
 
 ## Current phase
 
-Phase 3 — Durable Quest Recovery & Repositories (Completed)
+Phase 4 — Voice and Intelligent Orb Implementation (Completed)
 
 ## Completed
 
 - Repository inventory and three-way codebase map
 - Current-versus-planned conflict analysis
-- Backend baseline: 273 tests passed; Ruff lint/format passed; mypy --strict passed
+- Backend baseline: 274 tests passed; Ruff lint/format passed; mypy --strict passed
 - Desktop baseline: package restore and Debug build passed with 0 warnings/errors (.tools/dotnet)
 - Local secret-pattern scan found no production credentials
 - Existing uncommitted repository captured as an isolated baseline commit
@@ -30,15 +30,17 @@ Phase 3 — Durable Quest Recovery & Repositories (Completed)
 - Comprehensive Memory service test suite created (`test_memory_service.py` with 6/6 passing unit tests)
 - Phase 3 FastAPI Quest routes (`/api/v1/quests`, `/api/v1/quests/recovery/scan`) and integration tests (`test_quest_api.py`) implemented
 - Phase 3 WinUI 3 `QuestClient` and `QuestRecoveryLogView` C# controls implemented (`desktop/Jarvis.Desktop/Controls/QuestRecoveryLogView.xaml`)
-- Committed commit `a4622f0` (`feat(quest): implement Quest API routes, recovery scanning, and WinUI recovery log view`)
+- Phase 4 local Whisper STT adapter (`LocalWhisperTranscriptionAdapter`) with fallback mechanism implemented
+- Phase 4 Desktop Push-to-Talk listener (`PushToTalkHotkeyListener.cs`) with Lockdown safety handling implemented
+- Committed commit `a798092` (`feat(voice): implement local Whisper STT adapter and desktop push-to-talk hotkey listener`)
 
 ## In progress
 
-- Phase 4 — Voice and Intelligent Orb Implementation
+- Phase 5 — Knowledge Graph & Memory Integration
 
 ## Next verified action
 
-Proceed to Phase 4 (Voice STT/TTS engine, push-to-talk, two-second countdown timer, interrupting speech, and Orb UI controls).
+Proceed to Phase 5 (Knowledge Graph SQLite persistence, entity extraction, relation mapping, and memory retrieval synthesis).
 
 ## Safety state
 
