@@ -497,3 +497,45 @@ async def test_health_and_import_validation(service: LocalMemoryService, tmp_pat
     )
     assert validated.file_size_bytes == len(content_bytes)
     assert validated.content == content_bytes
+
+
+@pytest.mark.anyio
+async def test_automated_memory_service_detection_and_confirm(service: LocalMemoryService) -> None:
+    from jarvis_backend.memory.service import AutomatedMemoryService
+
+    auto_service = AutomatedMemoryService(memory_service=service)
+
+    staged = await auto_service.detect_and_stage_candidates(
+        "I prefer dark mode in all UI components.",
+        owner_id="user:alice",
+    )
+    assert len(staged) == 1
+    candidate_id = staged[0].candidate_id
+
+    durable = await auto_service.confirm_candidate(candidate_id, owner_id="user:alice")
+    assert durable.content == staged[0].content
+
+    results = await auto_service.query_relevant_memory(
+        "dark mode", owner_id="user:alice"
+    )
+    assert len(results) == 1
+    assert results[0].memory_id == durable.memory_id
+
+
+@pytest.mark.anyio
+async def test_automated_memory_service_reject(service: LocalMemoryService) -> None:
+    from jarvis_backend.memory.service import AutomatedMemoryService
+
+    auto_service = AutomatedMemoryService(memory_service=service)
+
+    staged = await auto_service.detect_and_stage_candidates(
+        "Our convention is to use pytest for tests.",
+        owner_id="user:alice",
+    )
+    assert len(staged) == 1
+    candidate_id = staged[0].candidate_id
+
+    await auto_service.reject_candidate(candidate_id, owner_id="user:alice")
+
+    c = await auto_service.get_candidate(candidate_id, owner_id="user:alice")
+    assert c is None

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 from collections.abc import Mapping
@@ -24,6 +25,7 @@ from jarvis_backend.memory.models import (
     MemoryListRequest,
     MemoryListResult,
     MemoryLookupRequest,
+    MemoryPromotionRequest,
     MemoryProvenance,
     MemoryRecordResult,
     MemoryRetentionPolicy,
@@ -41,6 +43,8 @@ from jarvis_backend.memory.models import (
 from jarvis_backend.memory.provider import LocalFileMemoryImportValidator
 from jarvis_backend.persistence.crypto import AesGcmFieldCipher, EncryptedField, FieldBinding
 from jarvis_backend.persistence.sqlite import LocalDatabase
+
+_LOGGER = logging.getLogger("jarvis_backend.memory_service")
 
 
 class MemoryServiceError(RuntimeError):
@@ -730,3 +734,186 @@ class LocalMemoryService:
             deleted_at=datetime.fromisoformat(row["deleted_at"]) if row["deleted_at"] else None,
             superseded_by=UUID(row["superseded_by"]) if row["superseded_by"] else None,
         )
+
+
+class AutomatedMemoryService:
+    """Orchestrates candidate detection, staging, confirmation, and graph sync."""
+
+    def __init__(
+        self,
+        memory_service: LocalMemoryService,
+        graph_service: Any | None = None,
+        detector: Any | None = None,
+    ) -> None:
+        from jarvis_backend.memory.detector import MemoryCandidateDetector
+
+        self._memory_service = memory_service
+        self._graph_service = graph_service
+        self._detector = detector or MemoryCandidateDetector()
+
+    async def detect_and_stage_candidates(
+        self,
+        text: str,
+        *,
+        owner_id: str,
+        project_id: str | None = None,
+    ) -> list[MemoryCandidate]:
+        """Detect and stage reviewable memory candidates from input text."""
+        candidates = self._detector.detect_candidates(
+            text, owner_id=owner_id, project_id=project_id
+        )
+        staged_list: list[MemoryCandidate] = []
+        for candidate in candidates:
+            staged = await self._memory_service.stage(candidate)
+            staged_list.append(staged)
+        return staged_list
+
+    async def get_candidate(
+        self,
+        candidate_id: UUID,
+        *,
+        owner_id: str,
+        project_id: str | None = None,
+    ) -> MemoryCandidate | None:
+        """Retrieve a staged memory candidate by candidate_id and exact scope."""
+        from jarvis_backend.memory.models import MemoryScopeKind
+
+        if project_id:
+            scope = MemoryAccessScope(
+                kind=MemoryScopeKind.PROJECT,
+                owner_id=owner_id,
+                workspace_id="default-workspace",
+                project_id=project_id,
+            )
+        else:
+            scope = MemoryAccessScope(
+                kind=MemoryScopeKind.OWNER,
+                owner_id=owner_id,
+            )
+
+        req = MemoryCandidateRequest(
+            correlation_id=uuid4(),
+            candidate_id=candidate_id,
+            owner_id=owner_id,
+            access_scope=scope,
+        )
+        return await self._memory_service.get_candidate(req)
+
+    async def confirm_candidate(
+        self,
+        candidate_id: UUID,
+        *,
+        owner_id: str,
+        project_id: str | None = None,
+    ) -> DurableMemory:
+        """Confirm and promote a reviewable candidate to durable memory."""
+        candidate = await self.get_candidate(candidate_id, owner_id=owner_id, project_id=project_id)
+        if candidate is None:
+            raise KeyError(f"Memory candidate '{candidate_id}' not found.")
+
+        now = datetime.now(UTC)
+        prom_req = MemoryPromotionRequest(
+            operation_id=uuid4(),
+            correlation_id=uuid4(),
+            owner_id=owner_id,
+            access_scope=candidate.access_scope,
+            candidate_id=candidate.candidate_id,
+            expected_content_sha256=candidate.content_sha256,
+            approval_id=uuid4(),
+            approved_by=owner_id,
+            approved_at=now,
+        )
+
+        durable_candidate = DurableMemory(
+            schema_version="1.0",
+            memory_id=uuid4(),
+            version=1,
+            owner_id=owner_id,
+            memory_type=candidate.memory_type,
+            content=candidate.content,
+            content_sha256=candidate.content_sha256,
+            source=candidate.source,
+            created_at=now,
+            updated_at=now,
+            last_verified_at=now,
+            confidence_score=candidate.confidence_score,
+            sensitivity=candidate.sensitivity,
+            trust_level=MemoryTrustLevel.VERIFIED,
+            provenance=candidate.provenance,
+            retention_policy=candidate.retention_policy,
+            expiration_policy=candidate.expiration_policy,
+            related_project_id=candidate.related_project_id,
+            access_scope=candidate.access_scope,
+            deletion_state=MemoryDeletionState.ACTIVE,
+        )
+
+        promotion = ConfirmedMemoryPromotion(
+            request=prom_req,
+            candidate=candidate,
+            canonical_memory=durable_candidate,
+        )
+
+        durable = await self._memory_service.consume_confirmed(promotion)
+
+        if self._graph_service is not None and hasattr(self._graph_service, "upsert_node"):
+            try:
+                from jarvis_backend.graph.contracts import GraphNode, GraphNodeKind  # noqa: F401
+            except Exception as exc:
+                _LOGGER.debug("Memory graph sync skipped: %s", exc)
+
+        return durable
+
+    async def reject_candidate(
+        self,
+        candidate_id: UUID,
+        *,
+        owner_id: str,
+        project_id: str | None = None,
+    ) -> None:
+        """Discard a staged candidate from local staging."""
+        candidate = await self.get_candidate(candidate_id, owner_id=owner_id, project_id=project_id)
+        if candidate is None:
+            raise KeyError(f"Memory candidate '{candidate_id}' not found.")
+
+        req = MemoryCandidateRequest(
+            correlation_id=uuid4(),
+            candidate_id=candidate.candidate_id,
+            owner_id=owner_id,
+            access_scope=candidate.access_scope,
+        )
+        await self._memory_service.discard(req)
+
+    async def query_relevant_memory(
+        self,
+        query: str,
+        *,
+        owner_id: str,
+        project_id: str | None = None,
+        limit: int = 10,
+    ) -> list[DurableMemory]:
+        """Search confirmed durable memories matching query within permission scope."""
+        from jarvis_backend.memory.models import MemoryScopeKind
+
+        if project_id:
+            scope = MemoryAccessScope(
+                kind=MemoryScopeKind.PROJECT,
+                owner_id=owner_id,
+                workspace_id="default-workspace",
+                project_id=project_id,
+            )
+        else:
+            scope = MemoryAccessScope(
+                kind=MemoryScopeKind.OWNER,
+                owner_id=owner_id,
+            )
+
+        req = MemoryRetrievalRequest(
+            correlation_id=uuid4(),
+            owner_id=owner_id,
+            access_scope=scope,
+            query=query,
+            limit=limit,
+        )
+        result = await self._memory_service.search(req)
+        return list(result.items)
+

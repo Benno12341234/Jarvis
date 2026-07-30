@@ -9,7 +9,15 @@ from fastapi import FastAPI
 from jarvis_backend import __version__
 from jarvis_backend.ai.deterministic import InMemoryDeterministicChatAdapter
 from jarvis_backend.api.errors import register_error_handlers
-from jarvis_backend.api.routes import conversation, health, quest, runtime, security_findings, voice
+from jarvis_backend.api.routes import (
+    conversation,
+    health,
+    memory,
+    quest,
+    runtime,
+    security_findings,
+    voice,
+)
 from jarvis_backend.conversation.service import ConversationService
 from jarvis_backend.observability.logging import configure_logging
 from jarvis_backend.observability.middleware import (
@@ -80,5 +88,6 @@ def create_app(
     app.include_router(voice.router)
     app.include_router(quest.router)
     app.include_router(security_findings.router)
+    app.include_router(memory.router)
     app.include_router(runtime.router)
     return app
