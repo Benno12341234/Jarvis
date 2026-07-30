@@ -12,6 +12,7 @@
     <WindowsPackageType>None</WindowsPackageType>
     <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+
     <SelfContained>true</SelfContained>
     <PublishSelfContained>true</PublishSelfContained>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
