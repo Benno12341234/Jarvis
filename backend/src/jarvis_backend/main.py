@@ -31,6 +31,7 @@ from jarvis_backend.security.session import SessionAuthenticator, resolve_sessio
 from jarvis_backend.voice.contracts import TranscriptionAdapter
 from jarvis_backend.voice.deterministic import DeterministicTranscriptionAdapter
 from jarvis_backend.voice.service import VoiceTranscriptionService
+from jarvis_backend.voice.tts import LocalTtsService
 
 
 def create_app(
@@ -65,6 +66,7 @@ def create_app(
         adapter=transcription_adapter or DeterministicTranscriptionAdapter(),
         policy_gateway=policy_gateway,
     )
+    voice_tts_service = LocalTtsService(policy_gateway=policy_gateway)
 
     app = FastAPI(
         title="JARVIS Local Backend",
@@ -79,6 +81,7 @@ def create_app(
     app.state.request_runtime_shutdown = request_runtime_shutdown
     app.state.conversation_service = conversation_service
     app.state.voice_transcription_service = voice_transcription_service
+    app.state.voice_tts_service = voice_tts_service
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(CorrelationMiddleware)
