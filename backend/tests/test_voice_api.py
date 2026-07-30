@@ -221,3 +221,18 @@ def test_duration_limits_are_inclusive(
 
     assert response.status_code == 200
     assert response.json()["duration_ms"] == duration_ms
+
+
+def test_speech_synthesis_api(
+    client: TestClient,
+    session_headers: dict[str, str],
+) -> None:
+    response = client.post(
+        "/api/v1/voice/synthesis",
+        headers=session_headers,
+        json={"text": "Synthesize this sentence.", "voice_id": "de_DE-male-local"},
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/wav"
+    assert response.content[:4] == b"RIFF"
+    assert len(response.content) > 44

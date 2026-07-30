@@ -6,6 +6,7 @@ from fastapi import Request
 
 from jarvis_backend.conversation.service import ConversationService
 from jarvis_backend.voice.service import VoiceTranscriptionService
+from jarvis_backend.voice.tts import LocalTtsService
 
 
 def get_conversation_service(request: Request) -> ConversationService:
@@ -15,4 +16,12 @@ def get_conversation_service(request: Request) -> ConversationService:
 
 def get_voice_transcription_service(request: Request) -> VoiceTranscriptionService:
     service: VoiceTranscriptionService = request.app.state.voice_transcription_service
+    return service
+
+
+def get_voice_tts_service(request: Request) -> LocalTtsService:
+    service: LocalTtsService | None = getattr(request.app.state, "voice_tts_service", None)
+    if service is None:
+        service = LocalTtsService()
+        request.app.state.voice_tts_service = service
     return service

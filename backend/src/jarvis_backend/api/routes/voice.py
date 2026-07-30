@@ -5,9 +5,13 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, Response, status
+from pydantic import BaseModel, ConfigDict, StrictStr
 
-from jarvis_backend.api.dependencies import get_voice_transcription_service
+from jarvis_backend.api.dependencies import (
+    get_voice_transcription_service,
+    get_voice_tts_service,
+)
 from jarvis_backend.api.models import VoiceTranscriptionResponse
 from jarvis_backend.security.session import require_session
 from jarvis_backend.voice.errors import (
@@ -15,6 +19,7 @@ from jarvis_backend.voice.errors import (
     VoicePayloadTooLargeError,
 )
 from jarvis_backend.voice.service import VoiceTranscriptionService
+from jarvis_backend.voice.tts import LocalTtsService
 
 MAXIMUM_AUDIO_BYTES = 8 * 1024 * 1024
 
@@ -23,6 +28,37 @@ router = APIRouter(
     tags=["voice"],
     dependencies=[Depends(require_session)],
 )
+
+
+class VoiceSynthesisApiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    text: StrictStr
+    voice_id: StrictStr = "de_DE-male-local"
+    speed: float = 1.0
+
+
+@router.post(
+    "/synthesis",
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {
+            "content": {"audio/wav": {}},
+            "description": "Synthesized PCM WAV audio binary stream.",
+        }
+    },
+)
+async def create_speech_synthesis(
+    body: VoiceSynthesisApiRequest,
+    service: Annotated[LocalTtsService, Depends(get_voice_tts_service)],
+) -> Response:
+    """Synthesize text into WAV audio stream."""
+    result = await service.synthesize(
+        text=body.text,
+        voice_id=body.voice_id,
+        speed=body.speed,
+    )
+    return Response(content=result.audio_bytes, media_type="audio/wav")
 
 
 @router.post(
