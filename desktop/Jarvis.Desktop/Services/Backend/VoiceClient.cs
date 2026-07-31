@@ -27,10 +27,40 @@ public class VoiceTranscriptionDto
     public double QualityScore { get; set; }
 }
 
+public class VoiceSessionDto
+{
+    [JsonPropertyName("session_id")]
+    public string SessionId { get; set; } = string.Empty;
+
+    [JsonPropertyName("state")]
+    public string State { get; set; } = string.Empty;
+
+    [JsonPropertyName("provider_id")]
+    public string ProviderId { get; set; } = string.Empty;
+}
+
+public class VoiceEventDto
+{
+    [JsonPropertyName("event_id")]
+    public string EventId { get; set; } = string.Empty;
+
+    [JsonPropertyName("event_type")]
+    public string EventType { get; set; } = string.Empty;
+
+    [JsonPropertyName("provider_id")]
+    public string ProviderId { get; set; } = string.Empty;
+
+    [JsonPropertyName("reason_code")]
+    public string? ReasonCode { get; set; }
+}
+
 public interface IVoiceClient
 {
     Task<VoiceTranscriptionDto?> TranscribeAudioAsync(byte[] wavAudio, CancellationToken cancellationToken = default);
     Task<byte[]?> SynthesizeSpeechAsync(string text, string voiceId = "de_DE-male-local", float speed = 1.0f, CancellationToken cancellationToken = default);
+    Task<VoiceSessionDto?> CreateVoiceSessionAsync(string actorId = "windows-current-user", string? questId = null, string providerId = "livekit-remote", CancellationToken cancellationToken = default);
+    Task<VoiceEventDto?> InterruptVoiceSessionAsync(string sessionId, CancellationToken cancellationToken = default);
+    Task<VoiceEventDto?> CloseVoiceSessionAsync(string sessionId, CancellationToken cancellationToken = default);
 }
 
 public sealed class VoiceClient : IVoiceClient
@@ -82,5 +112,45 @@ public sealed class VoiceClient : IVoiceClient
         }
 
         return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+    }
+
+    public async Task<VoiceSessionDto?> CreateVoiceSessionAsync(string actorId = "windows-current-user", string? questId = null, string providerId = "livekit-remote", CancellationToken cancellationToken = default)
+    {
+        var payload = new
+        {
+            actor_id = actorId,
+            quest_id = questId,
+            provider_id = providerId
+        };
+
+        var response = await _httpClient.PostAsJsonAsync("/api/v1/voice/sessions", payload, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<VoiceSessionDto>(cancellationToken: cancellationToken);
+    }
+
+    public async Task<VoiceEventDto?> InterruptVoiceSessionAsync(string sessionId, CancellationToken cancellationToken = default)
+    {
+        var response = await _httpClient.PostAsync($"/api/v1/voice/sessions/{sessionId}/interrupt", null, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<VoiceEventDto>(cancellationToken: cancellationToken);
+    }
+
+    public async Task<VoiceEventDto?> CloseVoiceSessionAsync(string sessionId, CancellationToken cancellationToken = default)
+    {
+        var response = await _httpClient.PostAsync($"/api/v1/voice/sessions/{sessionId}/close", null, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<VoiceEventDto>(cancellationToken: cancellationToken);
     }
 }
